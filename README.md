@@ -1,70 +1,85 @@
-# 煥然一新 - 沖繩動態行程表 (Okinawa Dynamic Itinerary PWA)
+# 沖繩動態行程 PWA
 
-🌺 **4天3夜沖繩蔚藍假期** • 支援動態路線軌跡、Google Maps 一鍵導航、日本自駕 MapCode、日幣匯率即時試算、2026/11 日本退稅新制 ＆ 主流退稅 App 指南、出國行李/戰利品清單與離線 PWA 原生應用。
+這是一個可離線使用、可安裝到手機主畫面的純靜態旅遊行程網站。每趟旅程各自部署；下一趟旅程可複製本專案後替換資料與素材。
 
----
+## 專案結構
 
-## 🚀 部署至 GitHub Pages 教學 (3 步驟)
-
-本專案已備妥標準靜態網站結構（包含 `index.html`、`manifest.json`、`service-worker.js`、`icon-192.png`、`icon-512.png` 與 `.nojekyll`）。
-
-### 步驟 1：初始化 Git 並提交程式碼
-在終端機（PowerShell）中切換至本專案目錄執行：
-
-```bash
-git init
-git add .
-git commit -m "feat: 煥然一新沖繩動態行程表 PWA 旗艦版"
-git branch -M main
+```text
+index.html                 頁面結構與各功能視窗
+itinerary-data.js          旅程設定、每日行程、清單與功能開關
+js/app.js                  介面與行程互動
+js/maps.js                 Google Maps 名稱／Place ID 導航
+js/storage.js              旅程資料隔離、遷移、備份與還原
+css/input.css              Tailwind 輸入檔
+css/app.css                編譯後的正式 CSS
+css/custom.css             專案客製樣式
+service-worker.js          離線骨架與按需圖片快取
+scripts/validate-trip.js   行程資料驗證
+scripts/smoke-test.js      儲存與導航 smoke test
+vendor/leaflet/            本地 Leaflet 檔案
 ```
 
-### 步驟 2：推送到您的 GitHub 儲存庫 (Repository)
-1. 前往 [GitHub New Repository](https://github.com/new) 建立一個新的公開儲存庫（例如名稱為 `Okinawa` 或 `okinawa-trip`）。
-2. 將本機倉庫與 GitHub 關聯並推送（請將 `<YOUR-USERNAME>` 與 `<REPO-NAME>` 替換為您的帳號與專案名）：
+## 建立下一趟旅程
 
-```bash
-git remote add origin https://github.com/<YOUR-USERNAME>/<REPO-NAME>.git
-git push -u origin main
+1. 複製整個專案資料夾。
+2. 修改 `itinerary-data.js` 的 `meta.tripId`，例如 `tokyo-2027`。部署後不要再任意變更，否則本機資料會視為另一趟旅程。
+3. 更新 `meta.version`，並同步修改 `index.html` 的 `itinerary-data.js?v=...`。
+4. 替換 `days`、`defaultChecklists`、圖片、標題與 `manifest.json`。
+5. 修改 `service-worker.js` 的 `TRIP_ID` 與 `CACHE_VERSION`。
+6. 執行 `pnpm run check`，確認後再部署。
+
+## 行程站點導航欄位
+
+```js
+{
+  id: "d1-1",
+  name: "畫面顯示名稱",
+  googleMapsQuery: "Google 地圖中的正式日文店名或景點名",
+  googleMapsTravelMode: "driving",
+  googleMapsPlaceId: "選填：Google Places 正式 Place ID"
+}
 ```
 
-### 步驟 3：開啟 GitHub Pages
-1. 在該 GitHub 專案頁面點擊 **Settings** ➔ 側邊欄點選 **Pages**。
-2. 在 **Build and deployment** 下方：
-   - **Source** 選擇 `Deploy from a branch`。
-   - **Branch** 選擇 `main`，資料夾選擇 `/ (root)`，點擊 **Save**。
-3. 等待 1~2 分鐘，上方即會出現您的專屬網址：
-   `https://<YOUR-USERNAME>.github.io/<REPO-NAME>/`
+不要在資料檔中保存經緯度導航 URL。程式會統一使用名稱搜尋；有正式 Place ID 時會自動帶入，沒有時使用 `googleMapsQuery`。
 
----
+## 功能開關
 
-## 📱 Android Chrome「安裝應用程式」全螢幕使用教學
+可在 `itinerary-data.js > meta.features` 開關：
 
-當您將網址部署至 GitHub Pages 後，使用 Android 手機開啟該網址即可安裝為原生 App：
+- `weather`
+- `interactiveMap`
+- `diningGuide`
+- `checklist`
+- `taxFreeGuide`
+- `drivingGuide`
+- `currencyConverter`
+- `customStops`
+- `backupRestore`
 
-1. **方式 A（一鍵安裝）**：
-   - 在 Android 手機上使用 **Google Chrome** 開啟該網址。
-   - 頁面頂部或底部會出現金黃色閃爍的「**📲 安裝 App**」按鈕，直接點擊即可觸發安裝！
-2. **方式 B（瀏覽器選單安裝）**：
-   - 點擊 Chrome 右上角的「**⋮**」（三個點選單）。
-   - 點選「**安裝應用程式**」（或「**加到主螢幕**」）。
-   - 點擊「安裝」確認。
-3. **完成安裝體驗**：
-   - 手機桌面會產生一個帶有「灰石風獅爺配紅色披風」的獨立 App 圖示。
-   - 點開後**完全無網址列、無瀏覽器外框**，享受 100% 全螢幕原生應用體驗！
-   - 即使在飛機上開飛航模式或沖繩自駕隧道無收訊時，行程與地圖依然可完整離線查看。
+製作非日本行程時，可先關閉 `taxFreeGuide` 與 `drivingGuide`，再替換對應內容。
 
----
+## 開發與驗證
 
-## 📁 專案檔案清單
+需要 Node.js 與 pnpm。
 
-| 檔案 | 用途 |
-| :--- | :--- |
-| `index.html` | 唯一正本：GitHub Pages 預設首頁入口，也是完整主應用介面 |
-| `Okinawa.html` | 轉址備用頁（自動導向 `index.html`），僅為相容舊書籤 / 舊連結保留 |
-| `itinerary-data.js` | 4天3夜完整景點結構化資料庫（座標、MapCode、電話、詳細攻略） |
-| `manifest.json` | Web App Manifest（定義 PWA 獨立視窗與圖示） |
-| `service-worker.js` | 離線快取引擎（快取地圖腳本、圖磚、字型與靜態資源） |
-| `icon-192.png` | Android 桌面 192x192 專用圖示（灰石風獅爺穿紅披風） |
-| `icon-512.png` | Android 高解析度 512x512 啟動圖示 |
-| `icon.svg` | 高清晰度向量圖示 |
-| `.nojekyll` | 防止 GitHub Pages Jekyll 忽略特定檔案 |
+```bash
+pnpm install
+pnpm run build:css
+pnpm run validate
+pnpm test
+pnpm run check
+```
+
+`pnpm run check` 會重新編譯 CSS，檢查日期與星期、站點 ID、圖片、座標、Google Maps 欄位、版本與 Service Worker 設定，最後執行儲存隔離及導航 smoke test。
+
+## 離線與備份
+
+- Service Worker 只預先快取必要頁面骨架，避免第一次開啟就下載所有照片。
+- 使用旅行工具箱的「下載完整離線行程」可將行程圖片一次保存。
+- 「匯出備份」會下載此趟旅程的 JSON；「匯入備份」只接受相同 `tripId` 的備份。
+- 不同旅程使用 `travel:<tripId>:` 命名空間，不會共用筆記、清單或預約資料。
+- Service Worker 只清除相同旅程前綴的舊快取，不會刪除同網域其他旅程。
+
+## 部署
+
+本專案不需要伺服器端程式，可直接部署到 GitHub Pages。請提交編譯後的 `css/app.css`、`vendor`、WebP 圖片與所有根目錄檔案。部署完成後建議開啟一次網站，確認 Service Worker 更新，再視需要下載完整離線行程。

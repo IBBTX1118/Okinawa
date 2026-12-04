@@ -1,0 +1,17 @@
+{
+  "name": "okinawa-trip-pwa",
+  "private": true,
+  "version": "3.21.0",
+  "scripts": {
+    "build:css": "tailwindcss -i ./css/input.css -o ./css/app.css --minify",
+    "validate": "node ./scripts/validate-trip.js",
+    "check": "npm run build:css && npm run validate && npm test",
+    "test": "node ./scripts/smoke-test.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}
